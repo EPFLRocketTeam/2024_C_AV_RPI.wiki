@@ -6,19 +6,33 @@ Welcome to the AV-Firehorn-Rpi wiki!
 ![FSM_Firehorn_FlightComputer_Alexis](https://github.com/EPFLRocketTeam/AV-Firehorn-Rpi/assets/105435745/1d4cc45c-db8d-4019-a6fd-cbb3c57b98e9)
 ## State description
 ### Idle on ground
-| FROM            | CONDITION   | COMMAND    |
-|-----------------|-------------|------------|
-| Error on ground | No errors   | Go to idle |
-| Armed           | No pressure | Go to idle |
+| FROM            | CONDITION   | COMMAND              |
+|-----------------|-------------|----------------------|
+| Error on ground | No errors   | Go to Idle on ground |
+| Armed           | No pressure | Go to Idle on ground |
 
 Rocket on the pad, low sensor sampling rate.
 ### Calibration
 | FROM           | CONDITION | COMMAND           |
 |----------------|-----------|-------------------|
-| Idle on ground | -         | Go to calibration | 
+| Idle on ground | -         | Go to Calibration | 
 
 Calibration mode to calibrate sensors (accelerometer, gyroscope, barometer, Kalman filter, etc.)
 ### Error on ground
+| FROM             | CONDITION                  | COMMAND |
+|------------------|----------------------------|---------|
+| IDLE (on ground) | Sensors or software errors | -       |
+
+Safe error state to fix electronics and software.
+### Armed
+| FROM           | CONDITION | COMMAND     |
+|----------------|-----------|-------------|
+| Idle on ground | -         | Go to Armed |
+| Error Armed    | No errors | Go to Armed |
+| Manual Vent    | -         | Go to Armed |
+| Pressurization | -         | Go to Armed |
+
+Like Idle on ground, but unsafe state, for safety.
 
 
 ***
