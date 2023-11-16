@@ -3,7 +3,8 @@ Welcome to the AV-Firehorn-Rpi wiki!
 ***
 
 ## State machine
-![FSM_Firehorn_FlightComputer_Alexis](https://github.com/EPFLRocketTeam/AV-Firehorn-Rpi/assets/105435745/1d4cc45c-db8d-4019-a6fd-cbb3c57b98e9)
+![FSM_Firehorn_FlightComputer_Alexis](https://github.com/EPFLRocketTeam/AV-Firehorn-Rpi/assets/105435745/5d47f569-fa6b-4fcb-952a-84d9ddaa2f26)
+
 ## State description
 ### Idle on ground
 | FROM            | CONDITION   | COMMAND              |
@@ -33,6 +34,10 @@ Safe error state to fix electronics and software.
 | Pressurization | -         | Go to Armed |
 
 Like Idle on ground, but unsafe state, for safety.
+### Error armed
+| FROM  | CONDITION                        | COMMAND |
+|-------|----------------------------------|---------|
+| Armed | Sensors showing unusual behavior | -       |
 
 
 ***
