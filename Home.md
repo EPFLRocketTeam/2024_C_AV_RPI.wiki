@@ -104,4 +104,5 @@ Manually controlled emergency recovery state. Need to deploy the two stages and 
 | Emergency recovery | Landed | - |
 
 Unsafe landed state after emergency recovery. Landed state determined with sensor (e.g. barometric pressure unchanging at 1 bar).
+
 ***
