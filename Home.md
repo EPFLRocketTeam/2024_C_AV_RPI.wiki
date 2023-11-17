@@ -2,107 +2,94 @@ Welcome to the AV-Firehorn-Rpi wiki!
 
 ***
 
-## State machine
-![FSM_Firehorn_FlightComputer_Alexis](https://github.com/EPFLRocketTeam/AV-Firehorn-Rpi/assets/105435745/36d70f8b-57ed-4acd-b1d7-8dd41434fcb9)
+## Finite State Machine  
+![Finite_State_Machine_Diagram](https://github.com/EPFLRocketTeam/AV-Firehorn-Rpi/assets/108492364/dbf651eb-3591-4f10-b75d-87330d4176d4)
 
-## State description
 
-### Idle on ground
-| FROM                  | CONDITION                        | COMMAND                  |
+## States description
+
+### IDLE  
+ - Initial state, the rocket is at rest.  
+ - Rocket on the pad, low sensor data storing rate. 
+ 
+| From                 | Condition                       | Command                  |
+|----------------------|---------------------------------|--------------------------|
+| ERROR ON GROUND | - | RECOVER | 
+| CALIBRATION | - | INITIALIZE | 
+
+### CALIBRATION
+ - Calibration mode to calibrate the sensors (accelerometer, gyroscope, barometer, Kalman filter) and warm-up the GPS.  
+
+| From                  | Condition                      | Command                 |
+|-----------------------|--------------------------------|-------------------------|
+| IDLE | - | CALIBRATE | 
+
+### ERROR ON GROUND  
+ - Safe error state that rises upon electronics or mechanical problems.   
+
+| From                  | Condition                        | Command                  |
 |-----------------------|----------------------------------|--------------------------|
-| Error on ground | No errors | Go to Idle on ground |
-| Armed | No pressure | Go to Idle on ground |
+| CALIBRATION | Sensor not detected, Radio signal lost | - |
+| MANUAL | The operation does not product the desired effect | - |
+| ARMED | Problem with the pressurizer valve or with a venting valve | - |
 
-Rocket on the pad, low sensor data storing rate.
-
-### Calibration
-| FROM                  | CONDITION                        | COMMAND                  |
+### READY STEADY
+| From                  | Condition                        | Command                  |
 |-----------------------|----------------------------------|--------------------------|
-| Idle on ground | - | Go to Calibration | 
+| CALIBRATION | All the sensors are properly calibrated and ready for use | - |
+| MANUAL | - | GET READY
 
-Calibration mode to calibrate sensors (accelerometer, gyroscope, barometer, Kalman filter, etc.)
+### MANUAL  
+ - From this state, we can manually actuate any critical device such as the valves to check that they operate properly.  
 
-### Error on ground
-| FROM                  | CONDITION                        | COMMAND                  |
+| From                  | Condition                        | Command                  |
 |-----------------------|----------------------------------|--------------------------|
-| IDLE (on ground) | Sensor errors or software errors | - |
+| READY STEADY | - | CHECK VALVES |
 
-Safe error state to fix electronics and software.
+### ARMED  
+ - The rocket is ready for pressurization.
 
-### Armed
-| FROM                  | CONDITION                        | COMMAND                  |
+| From                  | Condition                        | Command                  |
 |-----------------------|----------------------------------|--------------------------|
-| Idle on ground | -         | Go to Armed |
-| Error Armed    | No errors | Go to Armed |
-| Manual Vent    | -         | Go to Armed |
-| Pressurization | -         | Go to Armed |
+| READY STEADY | - | ARM |
 
-Like Idle on ground, but unsafe state, for safety.
+### THRUST SEQUENCE  
+ - Initiating thrust sequence. From here, can send an IGNITE command to the propulsion board. Start sensor sampling and data storing at a high rate.  
 
-### Manual Vent
-| FROM                  | CONDITION                        | COMMAND                  |
+| From                  | Condition                        | Command                  |
 |-----------------------|----------------------------------|--------------------------|
-| Armed | - | Go to Manual vent |
+| ARMED | Pressure above certain level | START THRUST SEQUENCE |
 
-Manual venting from the pad.
+### ASCENT  
+ - Keep a high sensor sampling and data storing rate.
 
-### Pressurization
-| FROM                  | CONDITION                        | COMMAND                  |
+| From                  | Condition                        | Command                  |
 |-----------------------|----------------------------------|--------------------------|
-| Armed | - | Go to Pressurization |
+| THRUST SEQUENCE | The engine properly ignited and a liftoff has been detected | - |
 
-Manual pressurization from the pad.
+### DESCENT  
+ - The rocket reached the apogee. Vent to depressurize the tanks.  
+ - The recovery commands can be sent to the recovery board in this state only.  
 
-### Thrust sequence
-| FROM                  | CONDITION                        | COMMAND                  |
+| From                  | Condition                        | Command                  |
 |-----------------------|----------------------------------|--------------------------|
-| Armed | Pressure above certain level | Go to Thrust sequence |
+| ASCENT | Apogee detected | - |
 
-Initiating thrust sequence. Send thrust sequence start to propulsion board. Start sensor sampling and data storing at a high rate.
-
-### Idle on flight
-| FROM                  | CONDITION                        | COMMAND                  |
+### LANDED  
+| From                  | Condition                        | Command                  |
 |-----------------------|----------------------------------|--------------------------|
-| Thrust sequence | End of thrust sequence | - |
-| Recovery first stage | Recovery first stage finished | - |
-| Recovery second stage | Recovery second stage finished | - |
+| ASCENT | The vehicle is immobile and fully depressurized | - |
 
-End of thrust sequence received by propulsion board. Rocket gliding, keep high sensor sampling and data storing rate. Vent everything.
+### ERROR ON FLIGHT  
+ - Manually triggered to try to prevent damage to the vehicle. 
+ - Immediately gives the command to the propulsion board to shutdown the engine and depressurize the tanks. 
 
-### Recovery first event
-| FROM                  | CONDITION                        | COMMAND                  |
+| From                  | Condition                        | Command                  |
 |-----------------------|----------------------------------|--------------------------|
-| Idle on flight | Apogee reached | - |
+| THRUST SEQUENCE, ASCENT | - | ABORT |
+| DESCENT | - | MANUAL DEPLOY |
 
-Deploying drogue parachute. Deployment 3s +/-2 s after apogee.
+## Commands sent by GS  
 
-### Recovery second event
-| FROM                  | CONDITION                        | COMMAND                  |
-|-----------------------|----------------------------------|--------------------------|
-| Idle on flight | Apogee reached | - |
-
-Deploying main parachute. Deployment between 450m and 150m above ground level.
-
-### Landed safe
-| FROM                  | CONDITION                        | COMMAND                  |
-|-----------------------|----------------------------------|--------------------------|
-| Idle on flight | Landed | - |
-
-Safe landed state, can recover the rocket. Landed state determined with sensor (e.g. barometric pressure unchanging at 1 bar).
-
-### Emergency recovery
-| FROM                  | CONDITION                        | COMMAND                  |
-|-----------------------|----------------------------------|--------------------------|
-| Thrust sequence | - | Go to Emergency recovery |
-| Idle on flight | - | Go to Emergency recovery |
-
-Manually controlled emergency recovery state. Need to deploy the two stages and vent everything.
-
-### Landed unsafe
-| FROM                  | CONDITION                        | COMMAND                  |
-|-----------------------|----------------------------------|--------------------------|
-| Emergency recovery | Landed | - |
-
-Unsafe landed state after emergency recovery. Landed state determined with sensor (e.g. barometric pressure unchanging at 1 bar).
 
 ***
