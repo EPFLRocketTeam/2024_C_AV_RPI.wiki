@@ -14,8 +14,7 @@ Welcome to the AV-Firehorn-Rpi wiki!
  
 | From                 | Condition                       | Command                  |
 |----------------------|---------------------------------|--------------------------|
-| ERROR ON GROUND | - | RECOVER | 
-| CALIBRATION | - | INITIALIZE | 
+| ERROR ON GROUND, CALIBRATION | - | RECOVER | 
 
 ### CALIBRATION
  - Calibration mode to calibrate the sensors (accelerometer, gyroscope, barometer, Kalman filter) and warm-up the GPS.  
@@ -44,7 +43,7 @@ Welcome to the AV-Firehorn-Rpi wiki!
 
 | From                  | Condition                        | Command                  |
 |-----------------------|----------------------------------|--------------------------|
-| READY STEADY | - | CHECK VALVES |
+| READY STEADY | - | MANUAL OPERATION |
 
 ### ARMED  
  - The rocket is ready for pressurization.
@@ -58,7 +57,7 @@ Welcome to the AV-Firehorn-Rpi wiki!
 
 | From                  | Condition                        | Command                  |
 |-----------------------|----------------------------------|--------------------------|
-| ARMED | Pressure above certain level | START THRUST SEQUENCE |
+| ARMED | Pressure above certain level | IGNITION |
 
 ### ASCENT  
  - Keep a high sensor sampling and data storing rate.
@@ -90,6 +89,22 @@ Welcome to the AV-Firehorn-Rpi wiki!
 | DESCENT | - | MANUAL DEPLOY |
 
 ## Commands sent by GS  
+
+| Name        | Description      |
+|-------------|------------------|
+| CALIBRATE | Move to CALIBRATION and start calibrating the sensors |
+| RECOVER | Move back to IDLE |
+| MANUAL OPERATION | Move to MANUAL to perform operation tests on servos |
+| ARM | Move to ARMED and arm the system |
+| IGNITION | Move to THRUST SEQUENCE and ignite the engine |
+| ABORT | Move to ERROR ON FLIGHT and lock transitions |
+| MANUAL DEPLOY | Move to ERROR ON FLIGHT and manually deploy the recovery system |
+|-------------|------------------|
+| SERVO LOX | Open/close the LOx injection valve |
+| SERVO FUEL | Open/close the Ethanol injection valve |
+| VENT LOX | Open/close the LOx venting valve |
+| VENT FUEL | Open/close the Ethanol venting valve |
+| PRESSURIZE | Open/close the pressurant valve |
 
 
 ***
