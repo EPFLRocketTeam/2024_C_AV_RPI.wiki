@@ -99,7 +99,6 @@ Welcome to the AV-Firehorn-Rpi wiki!
 | IGNITION | Move to THRUST SEQUENCE and ignite the engine |
 | ABORT | Move to ERROR ON FLIGHT and lock transitions |
 | MANUAL DEPLOY | Move to ERROR ON FLIGHT and manually deploy the recovery system |
-|-------------|------------------|
 | SERVO LOX | Open/close the LOx injection valve |
 | SERVO FUEL | Open/close the Ethanol injection valve |
 | VENT LOX | Open/close the LOx venting valve |
