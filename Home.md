@@ -8,56 +8,50 @@ Welcome to the AV-Firehorn-Rpi wiki!
 
 ## States description
 
-### IDLE  
+### INIT  
  - Initial state, the rocket is at rest.  
  - Rocket on the pad, low sensor data storing rate. 
  
 | From                 | Condition                       | Command                  |
 |----------------------|---------------------------------|--------------------------|
-| ERROR ON GROUND, CALIBRATION | - | RECOVER | 
+| ERROR ON GROUND | - | RECOVER |  
+| CALIBRATION | - | RECOVER |  
 
 ### CALIBRATION
- - Calibration mode to calibrate the sensors (accelerometer, gyroscope, barometer, Kalman filter) and warm-up the GPS.  
+ - Calibration mode to calibrate the sensors (accelerometer, gyroscope, barometer, Kalman filter) and warm-up the GPS. 
+ - Performs checks on electronics.
 
 | From                  | Condition                      | Command                 |
 |-----------------------|--------------------------------|-------------------------|
-| IDLE | - | CALIBRATE | 
+| INIT | - | CALIBRATE | 
 
 ### ERROR ON GROUND  
  - Safe error state that rises upon electronics or mechanical problems.   
 
 | From                  | Condition                        | Command                  |
 |-----------------------|----------------------------------|--------------------------|
-| CALIBRATION | Sensor not detected, Radio signal lost | - |
-| MANUAL | The operation does not product the desired effect | - |
-| ARMED | Problem with the pressurizer valve or with a venting valve | - |
-
-### READY STEADY
-| From                  | Condition                        | Command                  |
-|-----------------------|----------------------------------|--------------------------|
-| CALIBRATION | All the sensors are properly calibrated and ready for use | - |
-| MANUAL | - | GET READY
+| CALIBRATION | Sensor not detected, Radio signal lost | - |  
 
 ### MANUAL  
- - From this state, we can manually actuate any critical device such as the valves to check that they operate properly.  
+ - This state is meant to manually check that every actuator (servos, solenoids) operates correctly by sending open/close commands to the PR board
 
 | From                  | Condition                        | Command                  |
 |-----------------------|----------------------------------|--------------------------|
-| READY STEADY | - | MANUAL OPERATION |
+| CALIBRATION | All the sensors are calibrated and ready for use | - |
 
 ### ARMED  
- - The rocket is ready for pressurization.
+ - The rocket is ready for filling and pressurization.
 
 | From                  | Condition                        | Command                  |
 |-----------------------|----------------------------------|--------------------------|
-| READY STEADY | - | ARM |
+| THRUST SEQUENCE | Pression too low in the igniter or combustion chamber | - |
 
 ### THRUST SEQUENCE  
  - Initiating thrust sequence. From here, can send an IGNITE command to the propulsion board. Start sensor sampling and data storing at a high rate.  
 
 | From                  | Condition                        | Command                  |
 |-----------------------|----------------------------------|--------------------------|
-| ARMED | Pressure above certain level | IGNITION |
+| ARMED | Pressure above certain level in the igniter and combustion chambers | IGNITION |
 
 ### ASCENT  
  - Keep a high sensor sampling and data storing rate.
@@ -77,15 +71,17 @@ Welcome to the AV-Firehorn-Rpi wiki!
 ### LANDED  
 | From                  | Condition                        | Command                  |
 |-----------------------|----------------------------------|--------------------------|
-| ASCENT | The vehicle is immobile and fully depressurized | - |
+| DESCENT | The vehicle is immobile and fully depressurized | - |
 
 ### ERROR ON FLIGHT  
  - Manually triggered to try to prevent damage to the vehicle. 
- - Immediately gives the command to the propulsion board to shutdown the engine and depressurize the tanks. 
+ - Immediately gives the command to the propulsion board to shutdown the engine and depressurize the tanks (ABORT).
+ - MANUAL DEPLOY internally calls ABORT before deploying the parachutes.
 
 | From                  | Condition                        | Command                  |
 |-----------------------|----------------------------------|--------------------------|
-| THRUST SEQUENCE, ASCENT | - | ABORT |
+| THRUST SEQUENCE | - | ABORT |
+| ASCENT | - | ABORT |
 | DESCENT | - | MANUAL DEPLOY |
 
 ## Commands sent by GS  
@@ -93,17 +89,19 @@ Welcome to the AV-Firehorn-Rpi wiki!
 | Name        | Description      |
 |-------------|------------------|
 | CALIBRATE | Move to CALIBRATION and start calibrating the sensors |
-| RECOVER | Move back to IDLE |
-| MANUAL OPERATION | Move to MANUAL to perform operation tests on servos |
-| ARM | Move to ARMED and arm the system |
+| RECOVER | Move back to INIT to reinitialize the system |
+| GET READY | Move to READY STEADY, waiting for the ARM command |  
+| ARM | Move to ARMED and wait for pressurization |
 | IGNITION | Move to THRUST SEQUENCE and ignite the engine |
 | ABORT | Move to ERROR ON FLIGHT and lock transitions |
-| MANUAL DEPLOY | Move to ERROR ON FLIGHT and manually deploy the recovery system |
-| SERVO LOX | Open/close the LOx injection valve |
-| SERVO FUEL | Open/close the Ethanol injection valve |
-| VENT LOX | Open/close the LOx venting valve |
-| VENT FUEL | Open/close the Ethanol venting valve |
-| PRESSURIZE | Open/close the pressurant valve |
+| MANUAL DEPLOY | Move to ERROR ON FLIGHT and deploy the recovery system |
+| IGNITER LOX | Open/close the igniter LOX valve |
+| IGNITER FUEL | Open/close the igniter Ethanol valve |
+| MAIN LOX | Open/close the LOX main valve |
+| MAIN FUEL | Open/close the Ethanol main valve |
+| VENT LOX | Open/close the LOX vent valve |
+| VENT FUEL | Open/close the Ethanol vent valve |
+| PRESSURIZE | Start the pressurization process (controlled by PR regulatur) |
 
 
 ***
