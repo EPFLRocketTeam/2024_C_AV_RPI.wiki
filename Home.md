@@ -1,6 +1,9 @@
 Welcome to the AV-Firehorn-Rpi wiki!
 
 ***
+## Dependency graph
+
+![image](https://github.com/EPFLRocketTeam/2024_C_AV_RPI/assets/105435745/1c81063b-32df-480c-948b-4dedefdce365)
 
 ## Finite State Machine  
 ![Finite_State_Machine_Diagram](https://github.com/EPFLRocketTeam/AV-Firehorn-Rpi/assets/108492364/dbf651eb-3591-4f10-b75d-87330d4176d4)
